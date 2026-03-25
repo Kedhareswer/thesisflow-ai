@@ -156,17 +156,20 @@ export function StreamingAIMessage({
             ref={contentRef}
             className="text-sm text-foreground leading-relaxed"
           >
-            <MarkdownRenderer 
-              content={displayedContent} 
-              className=""
-            />
-            {isStreaming && (
-              <span 
-                ref={cursorRef}
-                className="inline-block w-0.5 h-4 bg-blue-500 ml-1 animate-pulse"
-                style={{ opacity: 1 }}
+            <div className="rounded-lg border border-blue-200/50 bg-gradient-to-br from-blue-50/50 to-indigo-50/30 dark:from-blue-950/20 dark:to-indigo-950/10 dark:border-blue-800/30 p-4 shadow-sm">
+              <MarkdownRenderer 
+                content={displayedContent} 
+                className="prose prose-sm max-w-none dark:prose-invert"
+                enableMermaid={true}
               />
-            )}
+              {isStreaming && (
+                <span 
+                  ref={cursorRef}
+                  className="inline-block w-0.5 h-4 bg-blue-500 ml-1 animate-pulse"
+                  style={{ opacity: 1 }}
+                />
+              )}
+            </div>
           </div>
 
           {/* Message Actions */}

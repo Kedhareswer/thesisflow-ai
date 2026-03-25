@@ -1,14 +1,15 @@
 "use client"
 
-import React from "react"
+import React, { useState, useEffect } from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { PenLine, MessageSquare, Search, RefreshCcw, Quote, Database, ShieldCheck, Plus, Lightbulb, ArrowUpRight, Calendar, Users, User, Settings, LogOut, Crown, Home, Sparkles } from "lucide-react"
+import { PenLine, MessageSquare, Search, RefreshCcw, Quote, Database, ShieldCheck, Plus, Lightbulb, ArrowUpRight, Calendar, Users, User, Settings, LogOut, Crown, Home, Sparkles, Menu, X } from "lucide-react"
 import { useSupabaseAuth } from "@/components/supabase-auth-provider"
 import { Button } from "@/components/ui/button"
 import { DropdownMenu, DropdownMenuItem, DropdownMenuSeparator } from "@/components/ui/dropdown-menu"
 import { useUserPlan } from "@/hooks/use-user-plan"
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip"
+import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet"
 
 type SidebarProps = {
   collapsed: boolean
@@ -39,10 +40,23 @@ export default function Sidebar({ collapsed, onToggle }: SidebarProps) {
   const pathname = usePathname()
   const { user, isLoading, signOut } = useSupabaseAuth()
   const { getPlanType, tokenStatus, isProOrHigher } = useUserPlan()
-  const [isHovered, setIsHovered] = React.useState(false)
+  const [mobileOpen, setMobileOpen] = useState(false)
+  const [isMobile, setIsMobile] = useState(false)
 
-  // Determine if sidebar should be expanded (either not collapsed or hovered)
-  const isExpanded = !collapsed || isHovered
+  // Detect mobile screen size
+  useEffect(() => {
+    const checkMobile = () => {
+      setIsMobile(window.innerWidth < 1024)
+    }
+    checkMobile()
+    window.addEventListener('resize', checkMobile)
+    return () => window.removeEventListener('resize', checkMobile)
+  }, [])
+
+  // Close mobile menu on route change
+  useEffect(() => {
+    setMobileOpen(false)
+  }, [pathname])
 
   // Simple avatar used in profile dropdown
   const SimpleAvatar = ({ size = "sm" }: { size?: "sm" | "md" }) => {
@@ -78,21 +92,16 @@ export default function Sidebar({ collapsed, onToggle }: SidebarProps) {
     )
   }
 
-  return (
-    <aside
-      onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={() => setIsHovered(false)}
-      className={`sticky top-0 h-screen border-r border-gray-200 bg-white/90 backdrop-blur supports-[backdrop-filter]:bg-white/70 transition-all duration-300 ease-in-out flex flex-col ${
-        isExpanded ? "w-64" : "w-16"
-      } ${isHovered && collapsed ? 'shadow-xl z-50' : ''}`}
-    >
+  // Sidebar content component (reusable for both desktop and mobile)
+  const SidebarContent = () => (
+    <>
       {/* Header row with brand + toggle */}
       <div className="flex items-center gap-2 px-3 py-3">
-        {isExpanded && <span className="text-sm font-semibold text-gray-900">ThesisFlow-AI</span>}
+        {!collapsed && <span className="text-sm font-semibold text-gray-900">ThesisFlow-AI</span>}
         <button
           aria-label="Toggle sidebar"
           onClick={onToggle}
-          className="ml-auto inline-flex h-7 w-7 items-center justify-center rounded-md border border-gray-200 text-gray-600 hover:bg-gray-50"
+          className="ml-auto inline-flex h-7 w-7 items-center justify-center rounded-md border border-gray-200 text-gray-600 hover:bg-gray-50 lg:flex hidden"
           title={collapsed ? "Expand" : "Collapse"}
         >
           {/* Chevron */}
@@ -108,41 +117,39 @@ export default function Sidebar({ collapsed, onToggle }: SidebarProps) {
 
       {/* Scrollable content area */}
       <div className="flex-1 overflow-y-auto">
-
-
         {/* Nav */}
         <nav className="px-1">
-          {navItems.map((item) => {
-            const active = pathname === item.href
-            const Icon = item.icon
-            const content = (
-              <div
-                className={`relative mx-2 my-0.5 flex items-center rounded-md py-2 text-sm transition-colors ${
-                  active ? "text-orange-600 bg-orange-50" : "text-gray-700 hover:bg-gray-50"
-                } ${isExpanded ? "gap-3 px-2" : "justify-center"}`}
-              >
-                {/* Left rail only when expanded */}
-                {isExpanded && (
-                  <span
-                    className={`absolute left-0 top-1/2 -translate-y-1/2 h-5 rounded-sm ${active ? "w-1 bg-orange-500" : "w-0"}`}
-                  />
-                )}
-                {/* Icon */}
-                <Icon className={`h-4 w-4 ${active ? "text-orange-600" : "text-gray-500"}`} />
-                {/* Label + external arrow for Chat with PDF */}
-                {isExpanded && (
-                  <span className="flex items-center gap-1 whitespace-nowrap">
-                    {item.label}
-                    {item.id === "chat-pdf" && (
-                      <ArrowUpRight className="h-3.5 w-3.5 text-gray-400" aria-hidden="true" />
-                    )}
-                  </span>
-                )}
-              </div>
-            )
+          <TooltipProvider>
+            {navItems.map((item) => {
+              const active = pathname === item.href
+              const Icon = item.icon
+              const content = (
+                <div
+                  className={`relative mx-2 my-0.5 flex items-center rounded-md py-2 text-sm transition-colors ${
+                    active ? "text-orange-600 bg-orange-50" : "text-gray-700 hover:bg-gray-50"
+                  } ${collapsed ? "justify-center" : "gap-3 px-2"}`}
+                >
+                  {/* Left rail only when expanded */}
+                  {!collapsed && (
+                    <span
+                      className={`absolute left-0 top-1/2 -translate-y-1/2 h-5 rounded-sm ${active ? "w-1 bg-orange-500" : "w-0"}`}
+                    />
+                  )}
+                  {/* Icon */}
+                  <Icon className={`h-4 w-4 ${active ? "text-orange-600" : "text-gray-500"}`} />
+                  {/* Label + external arrow for Chat with PDF */}
+                  {!collapsed && (
+                    <span className="flex items-center gap-1">
+                      {item.label}
+                      {item.id === "chat-pdf" && (
+                        <ArrowUpRight className="h-3.5 w-3.5 text-gray-400" aria-hidden="true" />
+                      )}
+                    </span>
+                  )}
+                </div>
+              )
 
-            if ((item as any).external && (item as any).externalHref && item.id === "chat-pdf") {
-              return (
+              const linkElement = (item as any).external && (item as any).externalHref && item.id === "chat-pdf" ? (
                 <a
                   key={item.id}
                   href={(item as any).externalHref}
@@ -154,20 +161,33 @@ export default function Sidebar({ collapsed, onToggle }: SidebarProps) {
                 >
                   {content}
                 </a>
+              ) : (
+                <Link key={item.id} href={item.href} className="block" title={item.label} aria-label={item.label}>
+                  {content}
+                </Link>
               )
-            }
 
-            return (
-              <Link key={item.id} href={item.href} className="block" title={item.label} aria-label={item.label}>
-                {content}
-              </Link>
-            )
-          })}
+              // Wrap with tooltip only when collapsed on desktop
+              if (collapsed && !isMobile) {
+                return (
+                  <Tooltip key={item.id}>
+                    <TooltipTrigger asChild>
+                      {linkElement}
+                    </TooltipTrigger>
+                    <TooltipContent side="right">
+                      {item.label}
+                    </TooltipContent>
+                  </Tooltip>
+                )
+              }
+
+              return linkElement
+            })}
+          </TooltipProvider>
         </nav>
 
-
         {/* Bottom card - show only when not collapsed AND unauthenticated */}
-        {isExpanded && !isLoading && !user && (
+        {!collapsed && !isLoading && !user && (
           <div className="mt-4 px-3 pb-6">
             <div className="rounded-lg border border-yellow-200 bg-yellow-50 p-3">
               <div className="mb-2 flex items-center gap-2 text-sm text-yellow-800">
@@ -186,7 +206,7 @@ export default function Sidebar({ collapsed, onToggle }: SidebarProps) {
       {/* Authenticated footer: Notification bell + Profile menu */}
       {user && !isLoading && (
         <div className="border-t bg-white/90 backdrop-blur supports-[backdrop-filter]:bg-white/70 px-2 py-3">
-          <div className={isExpanded ? "flex items-center justify-between gap-2" : "flex flex-col items-center gap-2"}>
+          <div className={!collapsed ? "flex items-center justify-between gap-2" : "flex flex-col items-center gap-2"}>
             <React.Suspense fallback={<Button variant="ghost" size="icon" disabled><div className="h-5 w-5" /></Button>}>
               <NotificationsModal />
             </React.Suspense>
@@ -284,6 +304,38 @@ export default function Sidebar({ collapsed, onToggle }: SidebarProps) {
           </div>
         </div>
       )}
-    </aside>
+    </>
+  )
+
+  return (
+    <>
+      {/* Mobile hamburger button - fixed position */}
+      <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
+        <SheetTrigger asChild>
+          <Button
+            variant="ghost"
+            size="icon"
+            className="fixed top-4 left-4 z-50 lg:hidden h-10 w-10 bg-white border border-gray-200 shadow-sm hover:bg-gray-50"
+            aria-label="Open menu"
+          >
+            <Menu className="h-5 w-5" />
+          </Button>
+        </SheetTrigger>
+        <SheetContent side="left" className="p-0 w-64">
+          <aside className="h-full flex flex-col bg-white">
+            <SidebarContent />
+          </aside>
+        </SheetContent>
+      </Sheet>
+
+      {/* Desktop sidebar - hidden on mobile */}
+      <aside
+        className={`hidden lg:flex sticky top-0 h-screen border-r border-gray-200 bg-white/90 backdrop-blur supports-[backdrop-filter]:bg-white/70 transition-all duration-300 flex-col ${
+          collapsed ? "w-16" : "w-64"
+        }`}
+      >
+        <SidebarContent />
+      </aside>
+    </>
   )
 }

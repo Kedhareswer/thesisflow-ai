@@ -343,15 +343,18 @@ export function ProductivityMessage({
           <div className="text-sm text-foreground leading-relaxed">
             {message.type === 'text' || message.type === 'ai_response' ? (
               isAI ? (
-                <MarkdownRenderer 
-                  content={message.content} 
-                  className={cn(
-                    "prose prose-sm max-w-none",
-                    // Highlight messages that mention the current user
-                    message.mentions?.some(m => m.id === currentUserId) && 
-                    "bg-yellow-50 dark:bg-yellow-950/20 p-2 rounded-lg border-l-4 border-l-yellow-400"
-                  )}
-                />
+                <div className={cn(
+                  "rounded-lg border border-blue-200/50 bg-gradient-to-br from-blue-50/50 to-indigo-50/30 dark:from-blue-950/20 dark:to-indigo-950/10 dark:border-blue-800/30 p-4 shadow-sm",
+                  // Highlight messages that mention the current user
+                  message.mentions?.some(m => m.id === currentUserId) && 
+                  "ring-2 ring-yellow-400/50"
+                )}>
+                  <MarkdownRenderer 
+                    content={message.content} 
+                    className="prose prose-sm max-w-none dark:prose-invert"
+                    enableMermaid={true}
+                  />
+                </div>
               ) : (
                 <MessageWithMentions 
                   content={message.content} 

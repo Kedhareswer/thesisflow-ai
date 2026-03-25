@@ -1729,12 +1729,12 @@ export default function CollaboratePage() {
           <div className="flex-1 bg-background overflow-hidden">
         {/* Modern Header */}
         {/* Removed duplicate header here */}
-        <div className="px-4 md:px-6 pt-0 pb-0 h-full w-full">
+        <div className="px-4 md:px-6 py-4 lg:py-6 h-full w-full lg:pt-6 pt-20">
           {/* Upgrade Banner for Free Users */}
           <div className="mb-3">
             <TeamLimitBanner currentUsage={teams.length} />
           </div>
-          <div className="grid gap-6 lg:gap-8 lg:grid-cols-12">
+          <div className="grid gap-6 lg:gap-8 lg:grid-cols-12 h-[calc(100vh-8rem)] lg:h-auto">
             {/* Sidebar */}
             <div className="lg:col-span-4 xl:col-span-3 animate-fade-in">
               <TeamSidebar

@@ -198,3 +198,10 @@ h6 {
 .gsap-scroll-infinite {
   animation: gsap-scroll-infinite 40s linear infinite;
 }
+
+/* Mobile sidebar spacing - add padding-top on mobile to account for hamburger menu */
+@media (max-width: 1023px) {
+  .mobile-sidebar-spacing {
+    padding-top: 4rem;
+  }
+}

@@ -128,7 +128,7 @@ export function TeamSidebar(props: TeamSidebarProps) {
           </div>
         </CardHeader>
         <CardContent className="p-0">
-          <ScrollArea className="h-[calc(100vh-12rem)]">
+          <ScrollArea className="h-[calc(100vh-16rem)] lg:h-[calc(100vh-12rem)]">
             <div className="sticky top-0 z-10 bg-card/90 backdrop-blur supports-[backdrop-filter]:bg-card/70 px-4 pt-4 pb-3 border-b">
               <div className="flex items-center gap-2">
                 <div className="relative flex-1">
