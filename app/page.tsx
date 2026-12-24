@@ -1,9 +1,13 @@
 "use client"
 
+import Link from "next/link"
 import Image from "next/image"
+import { useRouter } from "next/navigation"
 import { Button } from "@/components/ui/button"
 // Removed unused Card imports
-import { Search, FileText, Calendar, Users, Bot, ArrowRight } from "lucide-react"
+import { Search, FileText, Calendar, Users, Bot, Lightbulb, ArrowRight, Zap, Clock, Target, MessageSquare, Share2, BarChart3, ExternalLink } from "lucide-react"
+import { useSupabaseAuth } from "@/components/supabase-auth-provider"
+import { Pricing } from "@/components/ui/pricing-cards"
 import { FeaturesSectionWithHoverEffects, type FeatureItem } from "@/components/ui/feature-section-with-hover-effects"
 import { motion } from "framer-motion"
 import { AccordionComponent } from "@/components/ui/faq-accordion"
@@ -11,18 +15,33 @@ import { SoftwareApplication, WebPage } from "@/components/schema/microdata-sche
 // Removed PixelTrail and screen-size hooks in favor of static hero background image
 import { Footer } from "@/components/ui/footer"
 import { ResearchHeroWithCards } from "@/components/ui/research-hero-with-cards"
-import { GitHubRepoCard, GitHubMark, GITHUB_REPO } from "@/components/ui/github-repo-card"
+import { OpenSourceNotice } from "@/components/ui/open-source-notice"
+import dynamic from "next/dynamic"
+
+// Lazy load Support Widget to avoid affecting LCP
+const SupportWidget = dynamic(() => import("@/components/support/SupportWidget"), {
+  ssr: false
+})
 
 // metadata moved to app/seo/root-metadata.ts
 
 export default function HomePage() {
+  const { user } = useSupabaseAuth()
+  const router = useRouter()
   const baseUrl = (process.env.NEXT_PUBLIC_SITE_URL || 'https://thesisflow-ai.vercel.app').replace(/\/+$/, '')
 
   // Consistent button styles across the page
   const glassBtn = "rounded-sm border border-white/40 text-white bg-white/10 hover:bg-white/20 backdrop-blur-md px-6 py-3 text-sm font-medium shadow-lg"
   const glassBtnSoft = "rounded-sm border border-white/30 text-white bg-white/5 hover:bg-white/15 backdrop-blur-md px-6 py-3 text-sm font-medium"
-  const solidBtn = "rounded-sm bg-white text-neutral-900 hover:bg-white/90 px-6 py-3 text-sm font-medium shadow-lg"
+  const primaryBtn = "rounded-sm bg-[#FF6B2C] text-white hover:bg-[#FF6B2C]/90 px-6 py-3 text-sm font-medium shadow-lg"
 
+  const handleProtectedAction = (href: string) => {
+    if (!user) {
+      router.push('/login')
+      return
+    }
+    router.push(href)
+  }
   const features = [
     {
       icon: Search,
@@ -134,6 +153,9 @@ export default function HomePage() {
           { name: "Home", url: baseUrl }
         ]}
       >
+      {/* Notice that slides down from the top bar: site closed, project open source */}
+      <OpenSourceNotice />
+
       {/* Hero Section - exact match to reference image */}
       <main className="relative min-h-[102vh] overflow-hidden z-0">
         {/* Background image */}
@@ -145,8 +167,7 @@ export default function HomePage() {
             priority
             className="object-cover object-center"
           />
-          {/* Heavier scrim below lg, where the notice runs across the portrait */}
-          <div className="absolute inset-0 bg-gradient-to-r from-black/75 via-black/60 to-black/35 lg:from-black/60 lg:via-black/40 lg:to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-r from-black/60 via-black/40 to-transparent" />
         </div>
 
         {/* Top navbar overlay */}
@@ -155,55 +176,64 @@ export default function HomePage() {
             <div className="flex items-center text-white">
               <span className="text-lg sm:text-xl font-normal">ThesisFlow-AI</span>
             </div>
-            <Button
-              asChild
-              variant="outline"
+            <Button 
+              variant="outline" 
               className={`${glassBtn} px-3 sm:px-5 py-2 sm:py-2.5 text-xs sm:text-sm`}
+              onClick={() => handleProtectedAction('/explorer')}
             >
-              <a href={GITHUB_REPO.url} target="_blank" rel="noopener noreferrer">
-                <GitHubMark className="h-4 w-4" />
-                Star on GitHub
-              </a>
+              Get Started
             </Button>
           </div>
         </div>
 
-        {/* Content overlay: thank-you notice and open-source repository */}
+        {/* Content overlay */}
         <div className="relative z-10 h-full min-h-[100vh] flex items-center">
-          <div className="w-full px-4 sm:px-8 pt-24 pb-12 sm:pt-28 sm:pb-16">
+          <div className="w-full px-4 sm:px-8">
             <div className="grid grid-cols-12 gap-4 sm:gap-8 items-center">
-              {/* Notice sits on the left so the portrait stays clear */}
-              <div className="col-span-12 lg:col-span-7 xl:col-span-6 text-white">
-                <div className="inline-flex items-center gap-2.5 rounded-full border border-white/25 bg-black/30 px-3.5 py-1.5 text-xs tracking-wide text-white/90 backdrop-blur-md mb-6">
-                  <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-[#FF6B2C]" />
-                  No longer live
-                  <span aria-hidden className="text-white/40">·</span>
-                  Now open source
+              {/* Left content block */}
+              <div className="col-span-12 lg:col-span-6 text-white">
+                <div className="mb-4">
+                  <div className="text-xs font-normal tracking-[0.15em] uppercase text-white/90 mb-4 sm:mb-6">
+                   Turn Research Chaos into Clarity with AI
+                  </div>
+                  <h1 
+                    className="mb-6 sm:mb-8 text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-light leading-tight"
+                    style={{
+                      color: '#fff'
+                    }}
+                  >
+                    AI Research Sidekick<br />
+                    Built for Big Dreamers,<br />
+                    Smarter, Faster, Stress-Free
+                  </h1>
+                  <div className="mt-6 sm:mt-8">
+                    <Button
+                      className={`${glassBtn} w-full sm:w-auto`}
+                      onClick={() => handleProtectedAction('/explorer')}
+                    >
+                      Get Started
+                    </Button>
+                  </div>
                 </div>
-                <h1 className="mb-5 text-3xl sm:text-4xl md:text-5xl 2xl:text-6xl font-light leading-[1.1] tracking-tight text-white">
-                  Thank you for being<br />
-                  part of ThesisFlow-AI.
-                </h1>
-                <p className="max-w-2xl text-base sm:text-lg leading-relaxed text-white/85">
-                  The hosted version of ThesisFlow-AI is no longer live. Whether you used it for your
-                  research or just stopped by out of curiosity, thank you. The whole project is now
-                  open source, so you are free to run it yourself, learn from it, or build on it.
+              </div>
+
+              {/* Right content block */}
+              <div className="hidden md:block md:col-span-12 lg:col-span-4 lg:col-start-9 mt-8 lg:mt-0">
+                <div className="text-center lg:text-right mb-4">
+                  <Link 
+                    href="/changelog"
+                    className="group inline-flex items-center gap-2 text-white/80 hover:text-white transition-all duration-300 text-sm"
+                  >
+                    <span className="relative">
+                      changelog
+                      <span className="absolute bottom-0 left-0 w-0 h-px bg-white transition-all duration-300 group-hover:w-full"></span>
+                    </span>
+                    <ExternalLink className="h-3 w-3 opacity-0 -translate-x-1 transition-all duration-300 group-hover:opacity-100 group-hover:translate-x-0" />
+                  </Link>
+                </div>
+                <p className="text-white text-sm leading-relaxed text-center lg:text-right">
+                  We're putting the finishing touches on a tool that automates your research, teaches you as you go, and gives you daily insights that actually help you run your research better.
                 </p>
-                <div className="mt-7 flex flex-col sm:flex-row gap-3 sm:gap-4">
-                  <Button asChild className={`${solidBtn} w-full sm:w-auto`}>
-                    <a href={GITHUB_REPO.url} target="_blank" rel="noopener noreferrer">
-                      <GitHubMark className="h-4 w-4" />
-                      View on GitHub
-                    </a>
-                  </Button>
-                  <Button asChild variant="outline" className={`${glassBtn} w-full sm:w-auto`}>
-                    <a href={GITHUB_REPO.setupUrl} target="_blank" rel="noopener noreferrer">
-                      Read the setup guide
-                      <ArrowRight className="h-4 w-4" />
-                    </a>
-                  </Button>
-                </div>
-                <GitHubRepoCard className="mt-8 sm:mt-10 w-full max-w-xl" />
               </div>
             </div>
           </div>
@@ -340,16 +370,18 @@ export default function HomePage() {
                 <br />not clutter.
               </h3>
               <div className="mt-6 sm:mt-8 flex flex-col sm:flex-row gap-3 sm:gap-4">
-                <Button asChild className={`${glassBtn} w-full sm:w-auto`}>
-                  <a href={GITHUB_REPO.url} target="_blank" rel="noopener noreferrer">
-                    <GitHubMark className="h-4 w-4" />
-                    Get the code
-                  </a>
+                <Button
+                  className={`${glassBtn} w-full sm:w-auto`}
+                  onClick={(e) => { e.preventDefault?.(); handleProtectedAction('/explorer') }}
+                >
+                  Try the Explorer
                 </Button>
-                <Button asChild variant="outline" className={`${glassBtnSoft} w-full sm:w-auto`}>
-                  <a href={GITHUB_REPO.setupUrl} target="_blank" rel="noopener noreferrer">
-                    Run it yourself
-                  </a>
+                <Button
+                  variant="outline"
+                  className={`${glassBtnSoft} w-full sm:w-auto`}
+                  onClick={(e) => { e.preventDefault?.(); handleProtectedAction('/planner') }}
+                >
+                  See the Planner
                 </Button>
               </div>
             </div>
@@ -368,6 +400,18 @@ export default function HomePage() {
       </section>
 
       {/* Testimonials Section removed for Future Use */}
+
+      {/* Pricing Section */}
+      <motion.div 
+        id="pricing"
+        initial={{ opacity: 0, y: 20 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        transition={{ duration: 1.2 }}
+        viewport={{ once: true }}
+        className="z-0"
+      >
+        <Pricing />
+      </motion.div>
 
       {/* FAQ Section */}
       <section id="faq" className="relative bg-neutral-950 text-white py-16 sm:py-20 md:py-28 lg:py-32 z-1">
@@ -390,7 +434,10 @@ export default function HomePage() {
       </section>
       {/* Footer */}
       <Footer />
-
+      
+      {/* Support Widget - Only on home page */}
+      <SupportWidget />
+      
       </WebPage>
       </div>
     </SoftwareApplication>

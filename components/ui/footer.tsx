@@ -4,7 +4,6 @@ import React, { useEffect, useRef } from 'react';
 import Image from 'next/image';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
-import { GitHubMark, GITHUB_REPO } from '@/components/ui/github-repo-card';
 
 type FooterProps = React.ComponentProps<'footer'> & {
   children?: React.ReactNode;
@@ -89,16 +88,12 @@ export function Footer({ className, ...props }: FooterProps) {
                 Stress.
               </h2>
               <p className="text-lg text-white/90 mb-8 max-w-md leading-relaxed">
-                The hosted app has closed, but the project lives on as open source. Fork it, self-host it, make it yours.
+                Get on the list, no spam, no pressure. Just smarter research, coming soon.
               </p>
-              <Button
-                asChild
+              <Button 
                 className="bg-[#FF6B2C] hover:bg-[#FF6B2C]/90 text-white px-6 py-3 text-sm font-medium rounded-sm shadow-lg"
               >
-                <a href={GITHUB_REPO.url} target="_blank" rel="noopener noreferrer">
-                  <GitHubMark className="h-4 w-4" />
-                  View on GitHub
-                </a>
+                Join Waitlist
               </Button>
             </div>
           </div>
@@ -141,14 +136,10 @@ export function Footer({ className, ...props }: FooterProps) {
             </div>
             
             <div className="flex items-center">
-              <Button
-                asChild
+              <Button 
                 className="bg-[#FF6B2C] hover:bg-[#FF6B2C]/90 text-white border-2 border-[#FF6B2C] hover:border-[#FF6B2C]/90 px-6 py-3 font-semibold shadow-lg hover:shadow-xl transition-all duration-200"
               >
-                <a href={GITHUB_REPO.url} target="_blank" rel="noopener noreferrer">
-                  <GitHubMark className="h-4 w-4" />
-                  Star on GitHub
-                </a>
+                Join Waitlist
               </Button>
             </div>
           </div>

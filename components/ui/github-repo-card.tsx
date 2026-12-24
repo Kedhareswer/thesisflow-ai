@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from "react"
 import { ArrowUpRight, Check, Copy, GitFork, Scale, Star } from "lucide-react"
+import { Badge } from "@/components/ui/badge"
+import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 
 export const GITHUB_REPO = {
@@ -14,11 +16,11 @@ export const GITHUB_REPO = {
   license: "MIT",
 } as const
 
-// Share of the codebase by language, as reported by GitHub
+// Share of the codebase by language, in GitHub's own language colours
 const LANGUAGES = [
   { name: "TypeScript", share: 92.2, color: "#3178c6" },
   { name: "HTML", share: 2.5, color: "#e34c26" },
-  { name: "PLpgSQL", share: 2.2, color: "#7a9cc6" },
+  { name: "PLpgSQL", share: 2.2, color: "#336790" },
   { name: "JavaScript", share: 2.0, color: "#f1e05a" },
   { name: "Other", share: 1.1, color: "#8b949e" },
 ]
@@ -76,35 +78,34 @@ export function GitHubRepoCard({ className }: { className?: string }) {
   return (
     <section
       aria-label="ThesisFlow-AI source code on GitHub"
-      className={cn(
-        "rounded-xl border border-white/15 bg-neutral-950/70 text-white shadow-2xl backdrop-blur-xl",
-        className,
-      )}
+      className={cn("rounded-lg border border-border/70 bg-muted/40 text-card-foreground", className)}
     >
-      <div className="p-5 sm:px-6">
-        <div className="flex items-start justify-between gap-3">
+      <div className="p-4">
+        <div className="flex items-center justify-between gap-3">
           <a
             href={GITHUB_REPO.url}
             target="_blank"
             rel="noopener noreferrer"
-            className="group flex min-w-0 items-center gap-2.5 rounded-sm text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 sm:text-base"
+            className="group flex min-w-0 items-center gap-2 rounded-sm text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
           >
-            <GitHubMark className="h-5 w-5 shrink-0" />
+            <GitHubMark className="h-4 w-4 shrink-0 text-foreground" />
             <span className="truncate">
-              <span className="text-white/70">{GITHUB_REPO.owner}</span>
-              <span className="px-1 text-white/40">/</span>
-              <span className="font-semibold underline-offset-4 group-hover:underline">{GITHUB_REPO.name}</span>
+              <span className="text-muted-foreground">{GITHUB_REPO.owner}</span>
+              <span className="px-1 text-muted-foreground/60">/</span>
+              <span className="font-medium text-foreground underline-offset-4 group-hover:underline">
+                {GITHUB_REPO.name}
+              </span>
             </span>
-            <ArrowUpRight className="h-4 w-4 shrink-0 text-white/50 transition-colors group-hover:text-white" />
+            <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-muted-foreground transition-colors group-hover:text-foreground" />
           </a>
-          <span className="shrink-0 rounded-full border border-white/20 px-2.5 py-0.5 text-xs text-white/70">
+          <Badge variant="outline" className="hidden shrink-0 font-normal text-muted-foreground sm:inline-flex">
             Public
-          </span>
+          </Badge>
         </div>
 
-        <p className="mt-2.5 text-sm leading-relaxed text-white/75">{GITHUB_REPO.description}</p>
+        <p className="mt-2 text-xs leading-5 text-muted-foreground">{GITHUB_REPO.description}</p>
 
-        <div className="mt-4 flex h-1.5 gap-0.5 overflow-hidden rounded-full" aria-hidden="true">
+        <div className="mt-3 flex h-1.5 gap-0.5 overflow-hidden rounded-full" aria-hidden="true">
           {LANGUAGES.map((language) => (
             <span
               key={language.name}
@@ -113,29 +114,29 @@ export function GitHubRepoCard({ className }: { className?: string }) {
           ))}
         </div>
 
-        <ul className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-white/80 sm:text-sm">
+        <ul className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-muted-foreground">
           <li className="flex items-center gap-1.5">
             <span
               aria-hidden="true"
-              className="h-2.5 w-2.5 rounded-full"
+              className="h-2 w-2 rounded-full"
               style={{ backgroundColor: LANGUAGES[0].color }}
             />
-            {LANGUAGES[0].name}
-            <span className="tabular-nums text-white/60">{LANGUAGES[0].share}%</span>
+            <span className="text-foreground">{LANGUAGES[0].name}</span>
+            <span className="hidden tabular-nums sm:inline">{LANGUAGES[0].share}%</span>
           </li>
           <li className="flex items-center gap-1.5">
-            <Scale className="h-4 w-4 text-white/60" aria-hidden="true" />
+            <Scale className="h-3.5 w-3.5" aria-hidden="true" />
             {GITHUB_REPO.license} license
           </li>
           {stats && (
             <>
               <li className="flex items-center gap-1.5">
-                <Star className="h-4 w-4 text-white/60" aria-hidden="true" />
+                <Star className="h-3.5 w-3.5" aria-hidden="true" />
                 <span className="tabular-nums">{compactNumber.format(stats.stars)}</span>
                 <span className="sr-only">stars</span>
               </li>
               <li className="flex items-center gap-1.5">
-                <GitFork className="h-4 w-4 text-white/60" aria-hidden="true" />
+                <GitFork className="h-3.5 w-3.5" aria-hidden="true" />
                 <span className="tabular-nums">{compactNumber.format(stats.forks)}</span>
                 <span className="sr-only">forks</span>
               </li>
@@ -144,26 +145,32 @@ export function GitHubRepoCard({ className }: { className?: string }) {
         </ul>
       </div>
 
-      <div className="flex items-center gap-3 border-t border-white/10 px-5 py-3 sm:px-6">
-        <code className="min-w-0 flex-1 break-all font-mono text-xs leading-5 text-white/90 sm:overflow-x-auto sm:whitespace-nowrap sm:break-normal">
+      <div className="flex items-center gap-2 border-t border-border/70 py-2 pl-4 pr-2">
+        {/* Wraps only at the slashes when the card is too narrow for one line */}
+        <code className="min-w-0 flex-1 font-mono text-xs leading-5 text-foreground [overflow-wrap:anywhere]">
           <span className="select-none text-[#FF6B2C]" aria-hidden="true">
             ${" "}
           </span>
-          {CLONE_COMMAND}
+          git clone https://github.com/
+          <wbr />
+          {GITHUB_REPO.owner}/
+          <wbr />
+          {GITHUB_REPO.name}
         </code>
-        <button
+        <Button
           type="button"
+          variant="ghost"
+          size="icon"
           onClick={copyCloneCommand}
           aria-label="Copy clone command"
-          className="inline-flex shrink-0 items-center gap-1.5 rounded-sm border border-white/15 bg-white/5 px-2.5 py-1.5 text-xs text-white/80 transition-colors hover:bg-white/15 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
+          title="Copy"
+          className="h-8 w-8 shrink-0 text-muted-foreground hover:text-foreground"
         >
-          {copied ? (
-            <Check className="h-3.5 w-3.5 text-emerald-400" aria-hidden="true" />
-          ) : (
-            <Copy className="h-3.5 w-3.5" aria-hidden="true" />
-          )}
-          <span aria-live="polite">{copied ? "Copied" : "Copy"}</span>
-        </button>
+          {copied ? <Check className="text-green-600" aria-hidden="true" /> : <Copy aria-hidden="true" />}
+          <span className="sr-only" aria-live="polite">
+            {copied ? "Copied" : ""}
+          </span>
+        </Button>
       </div>
     </section>
   )
