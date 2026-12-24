@@ -4,7 +4,6 @@ import Image from "next/image"
 import { Button } from "@/components/ui/button"
 // Removed unused Card imports
 import { Search, FileText, Calendar, Users, Bot, ArrowRight } from "lucide-react"
-import { Pricing } from "@/components/ui/pricing-cards"
 import { FeaturesSectionWithHoverEffects, type FeatureItem } from "@/components/ui/feature-section-with-hover-effects"
 import { motion } from "framer-motion"
 import { AccordionComponent } from "@/components/ui/faq-accordion"
@@ -13,12 +12,6 @@ import { SoftwareApplication, WebPage } from "@/components/schema/microdata-sche
 import { Footer } from "@/components/ui/footer"
 import { ResearchHeroWithCards } from "@/components/ui/research-hero-with-cards"
 import { GitHubRepoCard, GitHubMark, GITHUB_REPO } from "@/components/ui/github-repo-card"
-import dynamic from "next/dynamic"
-
-// Lazy load Support Widget to avoid affecting LCP
-const SupportWidget = dynamic(() => import("@/components/support/SupportWidget"), {
-  ssr: false
-})
 
 // metadata moved to app/seo/root-metadata.ts
 
@@ -376,18 +369,6 @@ export default function HomePage() {
 
       {/* Testimonials Section removed for Future Use */}
 
-      {/* Pricing Section */}
-      <motion.div 
-        id="pricing"
-        initial={{ opacity: 0, y: 20 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        transition={{ duration: 1.2 }}
-        viewport={{ once: true }}
-        className="z-0"
-      >
-        <Pricing />
-      </motion.div>
-
       {/* FAQ Section */}
       <section id="faq" className="relative bg-neutral-950 text-white py-16 sm:py-20 md:py-28 lg:py-32 z-1">
         <div aria-hidden className="absolute inset-0 bg-[radial-gradient(80%_60%_at_50%_0%,rgba(255,107,44,0.12),transparent)]" />
@@ -409,10 +390,7 @@ export default function HomePage() {
       </section>
       {/* Footer */}
       <Footer />
-      
-      {/* Support Widget - Only on home page */}
-      <SupportWidget />
-      
+
       </WebPage>
       </div>
     </SoftwareApplication>
