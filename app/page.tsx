@@ -15,6 +15,7 @@ import { SoftwareApplication, WebPage } from "@/components/schema/microdata-sche
 // Removed PixelTrail and screen-size hooks in favor of static hero background image
 import { Footer } from "@/components/ui/footer"
 import { ResearchHeroWithCards } from "@/components/ui/research-hero-with-cards"
+import { OpenSourceNotice } from "@/components/ui/open-source-notice"
 import dynamic from "next/dynamic"
 
 // Lazy load Support Widget to avoid affecting LCP
@@ -152,6 +153,9 @@ export default function HomePage() {
           { name: "Home", url: baseUrl }
         ]}
       >
+      {/* Notice that slides down from the top bar: site closed, project open source */}
+      <OpenSourceNotice />
+
       {/* Hero Section - exact match to reference image */}
       <main className="relative min-h-[102vh] overflow-hidden z-0">
         {/* Background image */}
